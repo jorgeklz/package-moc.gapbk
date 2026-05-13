@@ -30,8 +30,6 @@ Useful links:
 
 - <https://github.com/jorgeklz/package-moc.gapbk>
 
-- <https://jorgeklz.github.io/package-moc.gapbk/>
-
 - Report bugs at <https://github.com/jorgeklz/package-moc.gapbk/issues>
 
 ## Author

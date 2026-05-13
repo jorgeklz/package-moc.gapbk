@@ -3,12 +3,12 @@
 ## Overview
 
 The `moc.gapbk` package implements the **Multi-Objective Clustering
-Algorithm Guided by a-Priori Biological Knowledge (MOC-GaPBK)** proposed
+Algorithm Guided by a-Priori Biological Knowledge** (MOC-GaPBK) proposed
 by Parraga-Alava and others (2018). The algorithm combines:
 
-- **NSGA-II** as the multi-objective evolutionary engine,
-- **Path-Relinking (PR)** as the intensification strategy, and
-- **Pareto Local Search (PLS)** as the diversification strategy.
+- NSGA-II as the underlying multi-objective evolutionary engine,
+- Path-Relinking as an intensification strategy, and
+- Pareto Local Search as a diversification strategy.
 
 It receives two distance matrices and produces a set of non-dominated
 clustering solutions. The second matrix is typically used to encode
@@ -46,8 +46,6 @@ res <- moc.gapbk(dmatrix1 = d1,
                  pop_size = 6)
 ```
 
-The result is a list with three components.
-
 ### Pareto-front population
 
 `res$population` contains the medoids that survived the last generation,
@@ -65,7 +63,7 @@ head(res$population)
 ### Cluster assignments per solution
 
 `res$matrix.solutions` is a data frame whose columns are the clustering
-solutions on the Pareto front and whose rows are the objects.
+assignments produced by each non-dominated solution.
 
 ``` r
 
@@ -98,8 +96,11 @@ table(res$clustering[[1]])
 
 ## Enabling Path-Relinking and Pareto Local Search
 
-The intensification and diversification stages are disabled by default
-because they are computationally heavier. To enable them:
+The full algorithm activates the intensification and diversification
+strategies through the `local_search` argument. Because Pareto Local
+Search has quadratic cost on the size of the Pareto front, this option
+is disabled by default in the vignette and the example below is shown
+but not evaluated.
 
 ``` r
 
@@ -113,11 +114,13 @@ res_full <- moc.gapbk(d1, d2,
 
 ## Tips for biological applications
 
-In bioinformatics workflows, `dmatrix1` is usually derived from the
-expression data (Euclidean, correlation, etc.) and `dmatrix2` from a
-semantic similarity measure over Gene Ontology terms. Higher quality
-clusters tend to appear when the two matrices encode genuinely different
-views of the same objects.
+In bioinformatics workflows, `dmatrix1` is usually a distance derived
+from numerical expression profiles (for example, correlation or
+Euclidean distance on log-expression values), while `dmatrix2` is a
+distance derived from a-priori biological knowledge (for example,
+semantic similarity between Gene Ontology terms). The Xie-Beni validity
+index is computed independently on each matrix and acts as one of the
+two objective functions of the NSGA-II engine.
 
 ## Backward compatibility
 
@@ -127,7 +130,7 @@ all new code should call `moc.gapbk` directly.
 
 ## References
 
-Parraga-Alava, J., Dorn, M., Inostroza-Ponta, M. (2018). *A
+Parraga-Alava, J., Dorn, M., Inostroza-Ponta, M. (2018). A
 multi-objective gene clustering algorithm guided by apriori biological
-knowledge with intensification and diversification strategies*. BioData
-Mining 11(1), 1-16. <https://doi.org/10.1186/s13040-018-0178-4>
+knowledge with intensification and diversification strategies. *BioData
+Mining* 11(1), 1-16. <https://doi.org/10.1186/s13040-018-0178-4>
