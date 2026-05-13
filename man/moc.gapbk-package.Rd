@@ -28,7 +28,6 @@ strategies}. BioData Mining. 11(1) 1-16.
 Useful links:
 \itemize{
   \item \url{https://github.com/jorgeklz/package-moc.gapbk}
-  \item \url{https://jorgeklz.github.io/package-moc.gapbk/}
   \item Report bugs at \url{https://github.com/jorgeklz/package-moc.gapbk/issues}
 }
 

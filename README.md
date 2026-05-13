@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file. -->
 
-# moc.gapbk <a href="https://jorgeklz.github.io/package-moc.gapbk/"><img src="man/figures/logo.png" align="right" height="120" alt="moc.gapbk website" /></a>
+# moc.gapbk <a href="https://github.com/jorgeklz/package-moc.gapbk"><img src="man/figures/logo.png" align="right" height="120" alt="moc.gapbk website" /></a>
 
 <!-- badges: start -->
 
@@ -120,7 +120,7 @@ You can also run `citation("moc.gapbk")` inside R.
 
 Please note that the `moc.gapbk` project is released with a [Contributor
 Code of
-Conduct](https://jorgeklz.github.io/package-moc.gapbk/CODE_OF_CONDUCT.html).
+Conduct](https://github.com/jorgeklz/package-moc.gapbk/blob/main/CODE_OF_CONDUCT.md).
 By contributing to this project, you agree to abide by its terms.
 
 ## License

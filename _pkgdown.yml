@@ -3,6 +3,7 @@ url: https://jorgeklz.github.io/package-moc.gapbk/
 template:
   bootstrap: 5
   bootswatch: cosmo
+  favicon: false
   bslib:
     primary: "#1F4E79"
     code-color: "#1F4E79"

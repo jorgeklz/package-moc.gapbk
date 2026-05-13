@@ -13,7 +13,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-# moc.gapbk <a href="https://jorgeklz.github.io/package-moc.gapbk/"><img src="man/figures/logo.png" align="right" height="120" alt="moc.gapbk website" /></a>
+# moc.gapbk <a href="https://github.com/jorgeklz/package-moc.gapbk"><img src="man/figures/logo.png" align="right" height="120" alt="moc.gapbk website" /></a>
 
 <!-- badges: start -->
 [![CRAN status](https://www.r-pkg.org/badges/version/moc.gapbk)](https://CRAN.R-project.org/package=moc.gapbk)
@@ -121,7 +121,7 @@ You can also run `citation("moc.gapbk")` inside R.
 ## Code of conduct
 
 Please note that the `moc.gapbk` project is released with a
-[Contributor Code of Conduct](https://jorgeklz.github.io/package-moc.gapbk/CODE_OF_CONDUCT.html).
+[Contributor Code of Conduct](https://github.com/jorgeklz/package-moc.gapbk/blob/main/CODE_OF_CONDUCT.md).
 By contributing to this project, you agree to abide by its terms.
 
 ## License

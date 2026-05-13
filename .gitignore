@@ -26,3 +26,5 @@ Thumbs.db
 *.tgz
 .httr-oauth
 .quarto
+/doc/
+/Meta/

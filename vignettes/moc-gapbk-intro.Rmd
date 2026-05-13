@@ -18,13 +18,18 @@ knitr::opts_chunk$set(
 
 ## Overview
 
-The `moc.gapbk` package implements the **Multi-Objective Clustering Algorithm Guided by a-Priori Biological Knowledge (MOC-GaPBK)** proposed by Parraga-Alava and others (2018). The algorithm combines:
+The `moc.gapbk` package implements the **Multi-Objective Clustering
+Algorithm Guided by a-Priori Biological Knowledge** (MOC-GaPBK) proposed
+by Parraga-Alava and others (2018). The algorithm combines:
 
--   **NSGA-II** as the multi-objective evolutionary engine,
--   **Path-Relinking (PR)** as the intensification strategy, and
--   **Pareto Local Search (PLS)** as the diversification strategy.
+* NSGA-II as the underlying multi-objective evolutionary engine,
+* Path-Relinking as an intensification strategy, and
+* Pareto Local Search as a diversification strategy.
 
-It receives two distance matrices and produces a set of non-dominated clustering solutions. The second matrix is typically used to encode a-priori biological knowledge (for example, semantic similarity between genes).
+It receives two distance matrices and produces a set of non-dominated
+clustering solutions. The second matrix is typically used to encode
+a-priori biological knowledge (for example, semantic similarity
+between genes).
 
 ## Basic usage
 
@@ -56,11 +61,11 @@ res <- moc.gapbk(dmatrix1 = d1,
                  pop_size = 6)
 ```
 
-The result is a list with three components.
-
 ### Pareto-front population
 
-`res$population` contains the medoids that survived the last generation, together with the values of the two objective functions, the Pareto ranking and the crowding distance.
+`res$population` contains the medoids that survived the last
+generation, together with the values of the two objective functions,
+the Pareto ranking and the crowding distance.
 
 ```{r population}
 head(res$population)
@@ -68,7 +73,8 @@ head(res$population)
 
 ### Cluster assignments per solution
 
-`res$matrix.solutions` is a data frame whose columns are the clustering solutions on the Pareto front and whose rows are the objects.
+`res$matrix.solutions` is a data frame whose columns are the
+clustering assignments produced by each non-dominated solution.
 
 ```{r matrix-solutions}
 head(res$matrix.solutions)
@@ -76,7 +82,9 @@ head(res$matrix.solutions)
 
 ### Convenient per-solution vectors
 
-`res$clustering` exposes the same information as a list of named integer vectors, ready to be passed to validation indices, plotting helpers, etc.
+`res$clustering` exposes the same information as a list of named
+integer vectors, ready to be passed to validation indices, plotting
+helpers, etc.
 
 ```{r clustering-vec}
 str(res$clustering[[1]])
@@ -85,7 +93,11 @@ table(res$clustering[[1]])
 
 ## Enabling Path-Relinking and Pareto Local Search
 
-The intensification and diversification stages are disabled by default because they are computationally heavier. To enable them:
+The full algorithm activates the intensification and diversification
+strategies through the `local_search` argument. Because Pareto Local
+Search has quadratic cost on the size of the Pareto front, this option
+is disabled by default in the vignette and the example below is shown
+but not evaluated.
 
 ```{r local-search, eval = FALSE}
 res_full <- moc.gapbk(d1, d2,
@@ -98,12 +110,24 @@ res_full <- moc.gapbk(d1, d2,
 
 ## Tips for biological applications
 
-In bioinformatics workflows, `dmatrix1` is usually derived from the expression data (Euclidean, correlation, etc.) and `dmatrix2` from a semantic similarity measure over Gene Ontology terms. Higher quality clusters tend to appear when the two matrices encode genuinely different views of the same objects.
+In bioinformatics workflows, `dmatrix1` is usually a distance derived
+from numerical expression profiles (for example, correlation or
+Euclidean distance on log-expression values), while `dmatrix2` is a
+distance derived from a-priori biological knowledge (for example,
+semantic similarity between Gene Ontology terms). The Xie-Beni
+validity index is computed independently on each matrix and acts as
+one of the two objective functions of the NSGA-II engine.
 
 ## Backward compatibility
 
-Versions before 0.2.0 exported the function as `moc.gabk` (with a single `p`). That name is preserved as a deprecated alias and emits a warning; all new code should call `moc.gapbk` directly.
+Versions before 0.2.0 exported the function as `moc.gabk` (with a
+single `p`). That name is preserved as a deprecated alias and emits a
+warning; all new code should call `moc.gapbk` directly.
 
 ## References
 
-Parraga-Alava, J., Dorn, M., Inostroza-Ponta, M. (2018). *A multi-objective gene clustering algorithm guided by apriori biological knowledge with intensification and diversification strategies*. BioData Mining 11(1), 1-16. <https://doi.org/10.1186/s13040-018-0178-4>
+Parraga-Alava, J., Dorn, M., Inostroza-Ponta, M. (2018). A
+multi-objective gene clustering algorithm guided by apriori biological
+knowledge with intensification and diversification strategies.
+*BioData Mining* 11(1), 1-16.
+<https://doi.org/10.1186/s13040-018-0178-4>
