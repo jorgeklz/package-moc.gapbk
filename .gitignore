@@ -1,0 +1,26 @@
+# R / RStudio
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+
+# pkgdown
+docs/
+inst/doc/
+
+# CRAN submission helpers
+CRAN-SUBMISSION
+revdep/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.vscode/
+
+# Build artefacts
+*.tar.gz
+*.tgz

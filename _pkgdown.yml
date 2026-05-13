@@ -1,0 +1,65 @@
+url: https://jorgeklz.github.io/package-moc.gapbk/
+
+template:
+  bootstrap: 5
+  bootswatch: cosmo
+  bslib:
+    primary: "#1F4E79"
+    code-color: "#1F4E79"
+  opengraph:
+    image:
+      src: man/figures/logo.png
+      alt: "moc.gapbk: Multi-Objective Clustering Guided by a-Priori Biological Knowledge"
+    twitter:
+      creator: "@jorgeklz"
+      card: summary
+
+home:
+  title: moc.gapbk - Multi-Objective Clustering Guided by Biological Knowledge
+  description: >
+    NSGA-II combined with Path-Relinking and Pareto Local Search for
+    multi-objective clustering driven by two distance matrices.
+  links:
+    - text: Original paper (BioData Mining 2018)
+      href: https://doi.org/10.1186/s13040-018-0178-4
+
+navbar:
+  structure:
+    left:  [intro, reference, articles, news]
+    right: [search, github]
+  components:
+    intro:
+      text: Get started
+      href: articles/moc-gapbk-intro.html
+    reference:
+      text: Reference
+      href: reference/index.html
+    articles:
+      text: Articles
+      menu:
+      - text: Getting started with moc.gapbk
+        href: articles/moc-gapbk-intro.html
+    news:
+      text: Changelog
+      href: news/index.html
+    github:
+      icon: fab fa-github
+      href: https://github.com/jorgeklz/package-moc.gapbk
+      aria-label: GitHub
+
+reference:
+- title: Main algorithm
+  desc: User-facing function and its deprecated alias.
+  contents:
+  - moc.gapbk
+- title: Package
+  desc: Package-level documentation.
+  contents:
+  - moc.gapbk-package
+
+authors:
+  Jorge Parraga-Alava:
+    href: https://orcid.org/0000-0001-8558-9122
+
+development:
+  mode: auto
