@@ -37,8 +37,7 @@ Suggests:
     testthat (>= 3.0.0),
     knitr,
     rmarkdown
-URL: https://github.com/jorgeklz/package-moc.gapbk,
-    https://jorgeklz.github.io/package-moc.gapbk/
+URL: https://github.com/jorgeklz/package-moc.gapbk
 BugReports: https://github.com/jorgeklz/package-moc.gapbk/issues
 VignetteBuilder: knitr
 Config/testthat/edition: 3
