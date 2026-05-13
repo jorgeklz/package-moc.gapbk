@@ -24,3 +24,5 @@ Thumbs.db
 # Build artefacts
 *.tar.gz
 *.tgz
+.httr-oauth
+.quarto
