@@ -33,7 +33,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/jorgeklz/package-moc.gapbk/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/jorgeklz/package-moc.gapbk/blob/v0.3.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
@@ -45,10 +45,6 @@
 <li>The README now ships with a publication-quality Pareto-front plot on the <code>geneexpr</code> dataset.</li>
 <li>
 <code>ggplot2</code>, <code>patchwork</code>, and <code>usethis</code> have been added to <code>Suggests</code> to support the new graphics and the data-raw build script.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="removed-0-3-0">Removed<a class="anchor" aria-label="anchor" href="#removed-0-3-0"></a></h3>
-<ul><li>The Codecov integration introduced in 0.2.0 has been removed: <code>codecov.yml</code>, the <code>test-coverage.yaml</code> GitHub Actions workflow, and the Codecov badge from the README. Tests still run on every push through the <code>R-CMD-check.yaml</code> workflow.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="major-performance-rewrite-of-the-local-search-routines-0-3-0">Major performance rewrite of the local search routines<a class="anchor" aria-label="anchor" href="#major-performance-rewrite-of-the-local-search-routines-0-3-0"></a></h3>
@@ -89,7 +85,7 @@
 <code>population.P</code> is now allocated directly as <code>matrix(0L, ...)</code> instead of the <code>t(sapply(..., function(u) array(rep(0, num_k))))</code> pattern.</li>
 </ul></div>
 <div class="section level4">
-<h4 id="removed-0-3-0-1">Removed<a class="anchor" aria-label="anchor" href="#removed-0-3-0-1"></a></h4>
+<h4 id="removed-0-3-0">Removed<a class="anchor" aria-label="anchor" href="#removed-0-3-0"></a></h4>
 <ul><li>The <code>apply(A, 1, function(x) all(x == B))</code> row-matching helper is superseded by the vectorised <code>row_equals()</code>, which uses <code><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums()</a></code> on a tiled comparison matrix.</li>
 </ul></div>
 </div>
