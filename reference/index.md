@@ -9,6 +9,13 @@ User-facing function and its deprecated alias.
   : Multi-Objective Clustering Guided by a-Priori Biological Knowledge
   (MOC-GaPBK)
 
+## Datasets
+
+Bundled example data.
+
+- [`geneexpr`](https://jorgeklz.github.io/package-moc.gapbk/reference/geneexpr.md)
+  : Synthetic gene expression dataset with Gene Ontology similarity
+
 ## Package
 
 Package-level documentation.

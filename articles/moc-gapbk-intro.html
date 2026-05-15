@@ -5,17 +5,12 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Getting started with moc.gapbk • moc.gapbk</title>
-<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
-<link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
-<link rel="icon" sizes="any" href="../favicon.ico">
-<link rel="manifest" href="../site.webmanifest">
+<title>Introduction to moc.gapbk: multi-objective clustering with a-priori biological knowledge • moc.gapbk</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Getting started with moc.gapbk">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Introduction to moc.gapbk: multi-objective clustering with a-priori biological knowledge">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -25,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">moc.gapbk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,8 +56,11 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.svg" class="logo" alt=""><h1>Getting started with moc.gapbk</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>Introduction to moc.gapbk: multi-objective clustering with a-priori biological knowledge</h1>
+                        <h4 data-toc-skip class="author">Jorge
+Parraga-Alava, Marcio Dorn, Mario Inostroza-Ponta</h4>
             
+            <h4 data-toc-skip class="date">2026-05-15</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/jorgeklz/package-moc.gapbk/blob/main/vignettes/moc-gapbk-intro.Rmd" class="external-link"><code>vignettes/moc-gapbk-intro.Rmd</code></a></small>
       <div class="d-none name"><code>moc-gapbk-intro.Rmd</code></div>
@@ -71,137 +69,349 @@
     
     
 <div class="section level2">
-<h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
+<h2 id="overview">1. Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>The <code>moc.gapbk</code> package implements the
-<strong>Multi-Objective Clustering Algorithm Guided by a-Priori
-Biological Knowledge</strong> (MOC-GaPBK) proposed by Parraga-Alava and
-others (2018). The algorithm combines:</p>
-<ul>
-<li>NSGA-II as the underlying multi-objective evolutionary engine,</li>
-<li>Path-Relinking as an intensification strategy, and</li>
-<li>Pareto Local Search as a diversification strategy.</li>
-</ul>
-<p>It receives two distance matrices and produces a set of non-dominated
-clustering solutions. The second matrix is typically used to encode
-a-priori biological knowledge (for example, semantic similarity between
-genes).</p>
+<p><code>moc.gapbk</code> implements the <strong>Multi-Objective
+Clustering Algorithm Guided by a-Priori Biological Knowledge</strong>
+(MOC-GaPBK) introduced by Parraga-Alava and colleagues (2018). The
+algorithm couples the well-known NSGA-II evolutionary engine with two
+memetic strategies, <strong>Path-Relinking</strong> and <strong>Pareto
+Local Search</strong>, and minimises two Xie-Beni cluster validity
+indices simultaneously, one per distance matrix.</p>
+<p>The two-objective formulation is what makes this algorithm useful for
+gene expression clustering: one matrix typically captures the expression
+patterns (e.g. Euclidean distance on expression values) and the other
+encodes a-priori biological knowledge (e.g. Gene Ontology semantic
+similarity). The algorithm returns the full Pareto front of clustering
+solutions, so the analyst can choose a trade-off explicitly rather than
+committing to a single weighted aggregate.</p>
+<p>This vignette walks through:</p>
+<ol style="list-style-type: decimal">
+<li>The structure of the bundled <code>geneexpr</code> dataset.</li>
+<li>A baseline run of <code>moc.gapbk</code> without local search.</li>
+<li>A second run with Path-Relinking and Pareto Local Search
+enabled.</li>
+<li>Visual comparison of the two Pareto fronts.</li>
+<li>Evaluation of clustering quality against the ground truth.</li>
+</ol>
 </div>
 <div class="section level2">
-<h2 id="basic-usage">Basic usage<a class="anchor" aria-label="anchor" href="#basic-usage"></a>
+<h2 id="the-geneexpr-dataset">2. The <code>geneexpr</code> dataset<a class="anchor" aria-label="anchor" href="#the-geneexpr-dataset"></a>
 </h2>
+<p>The package ships with a small synthetic dataset designed to mimic
+the two information sources that a real gene expression study would
+provide.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/jorgeklz/package-moc.gapbk" class="external-link">moc.gapbk</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">geneexpr</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2025</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">geneexpr</span>, max.level <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; List of 3</span></span>
+<span><span class="co">#&gt;  $ expression: num [1:100, 1:20] 0.2603 -0.5398 0.0696 -0.0424 -0.3333 ...</span></span>
+<span><span class="co">#&gt;   ..- attr(*, "dimnames")=List of 2</span></span>
+<span><span class="co">#&gt;  $ go_sim    : num [1:100, 1:100] 1 0.895 0.792 0.851 0.786 ...</span></span>
+<span><span class="co">#&gt;   ..- attr(*, "dimnames")=List of 2</span></span>
+<span><span class="co">#&gt;  $ process   : Factor w/ 5 levels "p1","p2","p3",..: 1 1 1 1 1 1 1 1 1 1 ...</span></span></code></pre></div>
+<p>The dataset contains three elements:</p>
+<ul>
+<li>
+<code>geneexpr$expression</code>: a 100 by 20 matrix of expression
+values for 100 genes measured under 20 conditions.</li>
+<li>
+<code>geneexpr$go_sim</code>: a 100 by 100 matrix of simulated Gene
+Ontology semantic similarity values in <code>[0, 1]</code>.</li>
+<li>
+<code>geneexpr$process</code>: the ground-truth biological process
+membership of each gene (5 processes, 20 genes per process).</li>
+</ul>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">geneexpr</span><span class="op">$</span><span class="va">process</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; p1 p2 p3 p4 p5 </span></span>
+<span><span class="co">#&gt; 20 20 20 20 20</span></span></code></pre></div>
+<p>A quick look at the structure of the expression patterns by
+process:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">3</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Toy data: 50 objects (e.g. genes) described by 20 features (e.g. samples).</span></span>
-<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">50</span> <span class="op">*</span> <span class="fl">20</span>, min <span class="op">=</span> <span class="op">-</span><span class="fl">5</span>, max <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
-<span>            nrow <span class="op">=</span> <span class="fl">50</span>, ncol <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">geneexpr</span><span class="op">$</span><span class="va">expression</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">geneexpr</span><span class="op">$</span><span class="va">process</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span>,</span>
+<span>      col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/palettes.html" class="external-link">hcl.colors</a></span><span class="op">(</span><span class="fl">50</span>, <span class="st">"RdBu"</span>, rev <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>      xlab <span class="op">=</span> <span class="st">"Condition"</span>, ylab <span class="op">=</span> <span class="st">"Gene (sorted by process)"</span>,</span>
+<span>      main <span class="op">=</span> <span class="st">"Expression matrix"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Two distance matrices over the same set of objects.</span></span>
-<span><span class="co"># Here we use amap if available (correlation distance is biologically</span></span>
-<span><span class="co"># common), and fall back to base R otherwise so the vignette knits</span></span>
-<span><span class="co"># under any configuration.</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"amap"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">d1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu">amap</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/amap/man/dist.html" class="external-link">Dist</a></span><span class="op">(</span><span class="va">x</span>, method <span class="op">=</span> <span class="st">"euclidean"</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">d2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu">amap</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/amap/man/dist.html" class="external-link">Dist</a></span><span class="op">(</span><span class="va">x</span>, method <span class="op">=</span> <span class="st">"correlation"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
-<span>  <span class="va">d1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="va">x</span>, method <span class="op">=</span> <span class="st">"euclidean"</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">d2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="va">x</span>, method <span class="op">=</span> <span class="st">"manhattan"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="va">geneexpr</span><span class="op">$</span><span class="va">go_sim</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">geneexpr</span><span class="op">$</span><span class="va">process</span><span class="op">)</span>,</span>
+<span>                      <span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">geneexpr</span><span class="op">$</span><span class="va">process</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>      col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/palettes.html" class="external-link">hcl.colors</a></span><span class="op">(</span><span class="fl">50</span>, <span class="st">"YlOrRd"</span>, rev <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>      xlab <span class="op">=</span> <span class="st">"Gene"</span>, ylab <span class="op">=</span> <span class="st">"Gene"</span>,</span>
+<span>      main <span class="op">=</span> <span class="st">"GO semantic similarity"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="moc-gapbk-intro_files/figure-html/expression-heatmap-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
+<p>The block-diagonal structure of the GO similarity matrix reflects the
+fact that genes within the same biological process share more semantic
+content than genes from different processes.</p>
+</div>
+<div class="section level2">
+<h2 id="preparing-the-two-distance-matrices">3. Preparing the two distance matrices<a class="anchor" aria-label="anchor" href="#preparing-the-two-distance-matrices"></a>
+</h2>
+<p><code>moc.gapbk</code> requires two square distance matrices of
+identical shape. The first matrix is built from the expression values
+using a standard Euclidean distance. The second matrix is built from the
+GO semantic similarity by taking the complement.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d_expr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html" class="external-link">dist</a></span><span class="op">(</span><span class="va">geneexpr</span><span class="op">$</span><span class="va">expression</span>, method <span class="op">=</span> <span class="st">"euclidean"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">d_go</span>   <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">geneexpr</span><span class="op">$</span><span class="va">go_sim</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">d_expr</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 100 100</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">d_go</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 100 100</span></span></code></pre></div>
+<p>Both matrices have shape 100 by 100, one row and column per gene.</p>
+</div>
+<div class="section level2">
+<h2 id="baseline-run-nsga-ii-only">4. Baseline run: NSGA-II only<a class="anchor" aria-label="anchor" href="#baseline-run-nsga-ii-only"></a>
+</h2>
+<p>A first call without local search uses the NSGA-II engine alone. This
+is the fastest configuration and serves as a baseline.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
+<span><span class="va">res_baseline</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/moc.gapbk.html">moc.gapbk</a></span><span class="op">(</span></span>
+<span>  dmatrix1     <span class="op">=</span> <span class="va">d_expr</span>,</span>
+<span>  dmatrix2     <span class="op">=</span> <span class="va">d_go</span>,</span>
+<span>  num_k        <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>  generation   <span class="op">=</span> <span class="fl">30</span>,</span>
+<span>  pop_size     <span class="op">=</span> <span class="fl">12</span>,</span>
+<span>  local_search <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The returned object has three elements:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">res_baseline</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "population"       "matrix.solutions" "clustering"</span></span></code></pre></div>
+<ul>
+<li>
+<code>population</code>: the final NSGA-II population with
+objectives, Pareto rank and crowding distance.</li>
+<li>
+<code>matrix.solutions</code>: one column per non-dominated
+solution; rows are cluster assignments.</li>
+<li>
+<code>clustering</code>: a list version of the same partitions.</li>
+</ul>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">res_baseline</span><span class="op">$</span><span class="va">population</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    V1 V2 V3 V4 V5     obj1     obj2 paretoranking    crowding</span></span>
+<span><span class="co">#&gt; 1  66 36 93 47  5 7.105700 4.480562             1         Inf</span></span>
+<span><span class="co">#&gt; 2   3 61 25 43 87 5.584935 4.812554             1         Inf</span></span>
+<span><span class="co">#&gt; 13  3 45 25 77 87 5.806474 4.724716             1 0.039417336</span></span>
+<span><span class="co">#&gt; 4   3 61 25 50 87 5.702521 4.793325             1 0.005283226</span></span>
+<span><span class="co">#&gt; 6   3 45 25 61 87 5.638220 4.793627             1 0.002990073</span></span>
+<span><span class="co">#&gt; 18  3 61 25 58 87 5.603635 4.795165             1 0.001095566</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="enhanced-run-nsga-ii-path-relinking-pareto-local-search">5. Enhanced run: NSGA-II + Path-Relinking + Pareto Local Search<a class="anchor" aria-label="anchor" href="#enhanced-run-nsga-ii-path-relinking-pareto-local-search"></a>
+</h2>
+<p>Enabling <code>local_search = TRUE</code> activates Path-Relinking
+(PR) and Pareto Local Search (PLS). The version 0.3.0 of the package
+vectorises and batches both routines, so the cost is much lower than it
+was in earlier releases.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
+<span><span class="va">res_enhanced</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/moc.gapbk.html">moc.gapbk</a></span><span class="op">(</span></span>
+<span>  dmatrix1     <span class="op">=</span> <span class="va">d_expr</span>,</span>
+<span>  dmatrix2     <span class="op">=</span> <span class="va">d_go</span>,</span>
+<span>  num_k        <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>  generation   <span class="op">=</span> <span class="fl">30</span>,</span>
+<span>  pop_size     <span class="op">=</span> <span class="fl">12</span>,</span>
+<span>  neighborhood <span class="op">=</span> <span class="fl">0.10</span>,</span>
+<span>  local_search <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  cores        <span class="op">=</span> <span class="fl">2</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="visual-comparison-of-the-pareto-fronts">6. Visual comparison of the Pareto fronts<a class="anchor" aria-label="anchor" href="#visual-comparison-of-the-pareto-fronts"></a>
+</h2>
+<p>When <code>ggplot2</code> and <code>patchwork</code> are available,
+the two fronts can be plotted side by side for direct visual
+comparison.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">prep</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">res</span>, <span class="va">label</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">pop</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">$</span><span class="va">population</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    obj1   <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">obj1</span>,</span>
+<span>    obj2   <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">obj2</span>,</span>
+<span>    pareto <span class="op">=</span> <span class="va">pop</span><span class="op">$</span><span class="va">paretoranking</span> <span class="op">==</span> <span class="fl">1</span>,</span>
+<span>    modo   <span class="op">=</span> <span class="va">label</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
-<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/moc.gapbk.html">moc.gapbk</a></span><span class="op">(</span>dmatrix1 <span class="op">=</span> <span class="va">d1</span>,</span>
-<span>                 dmatrix2 <span class="op">=</span> <span class="va">d2</span>,</span>
-<span>                 num_k <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>                 generation <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>                 pop_size <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></code></pre></div>
-<div class="section level3">
-<h3 id="pareto-front-population">Pareto-front population<a class="anchor" aria-label="anchor" href="#pareto-front-population"></a>
-</h3>
-<p><code>res$population</code> contains the medoids that survived the
-last generation, together with the values of the two objective
-functions, the Pareto ranking and the crowding distance.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">population</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   V1 V2 V3     obj1     obj2 paretoranking crowding</span></span>
-<span><span class="co">#&gt; 1  1 28  9 3.060216 4.821277             1      Inf</span></span>
-<span><span class="co">#&gt; 2  1 28  3 3.357799 3.090347             1      Inf</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="cluster-assignments-per-solution">Cluster assignments per solution<a class="anchor" aria-label="anchor" href="#cluster-assignments-per-solution"></a>
-</h3>
-<p><code>res$matrix.solutions</code> is a data frame whose columns are
-the clustering assignments produced by each non-dominated solution.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">matrix.solutions</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   1 2</span></span>
-<span><span class="co">#&gt; 1 1 1</span></span>
-<span><span class="co">#&gt; 2 1 1</span></span>
-<span><span class="co">#&gt; 3 3 3</span></span>
-<span><span class="co">#&gt; 4 1 1</span></span>
-<span><span class="co">#&gt; 5 1 1</span></span>
-<span><span class="co">#&gt; 6 1 1</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="convenient-per-solution-vectors">Convenient per-solution vectors<a class="anchor" aria-label="anchor" href="#convenient-per-solution-vectors"></a>
-</h3>
-<p><code>res$clustering</code> exposes the same information as a list of
-named integer vectors, ready to be passed to validation indices,
-plotting helpers, etc.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">clustering</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  Named int [1:50] 1 1 3 1 1 1 3 3 3 3 ...</span></span>
-<span><span class="co">#&gt;  - attr(*, "names")= chr [1:50] "1" "2" "3" "4" ...</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">clustering</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  1  2  3 </span></span>
-<span><span class="co">#&gt; 24  6 20</span></span></code></pre></div>
-</div>
-</div>
-<div class="section level2">
-<h2 id="enabling-path-relinking-and-pareto-local-search">Enabling Path-Relinking and Pareto Local Search<a class="anchor" aria-label="anchor" href="#enabling-path-relinking-and-pareto-local-search"></a>
-</h2>
-<p>The full algorithm activates the intensification and diversification
-strategies through the <code>local_search</code> argument. Because
-Pareto Local Search has quadratic cost on the size of the Pareto front,
-this option is disabled by default in the vignette and the example below
-is shown but not evaluated.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">res_full</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/moc.gapbk.html">moc.gapbk</a></span><span class="op">(</span><span class="va">d1</span>, <span class="va">d2</span>,</span>
-<span>                      num_k <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>                      generation <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>                      pop_size <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>                      local_search <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>                      cores <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="tips-for-biological-applications">Tips for biological applications<a class="anchor" aria-label="anchor" href="#tips-for-biological-applications"></a>
-</h2>
-<p>In bioinformatics workflows, <code>dmatrix1</code> is usually a
-distance derived from numerical expression profiles (for example,
-correlation or Euclidean distance on log-expression values), while
-<code>dmatrix2</code> is a distance derived from a-priori biological
-knowledge (for example, semantic similarity between Gene Ontology
-terms). The Xie-Beni validity index is computed independently on each
-matrix and acts as one of the two objective functions of the NSGA-II
-engine.</p>
+<span><span class="va">df_base</span> <span class="op">&lt;-</span> <span class="fu">prep</span><span class="op">(</span><span class="va">res_baseline</span>, <span class="st">"NSGA-II only"</span><span class="op">)</span></span>
+<span><span class="va">df_enh</span>  <span class="op">&lt;-</span> <span class="fu">prep</span><span class="op">(</span><span class="va">res_enhanced</span>, <span class="st">"NSGA-II + PR + PLS"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">tema</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title       <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
+<span>        legend.position  <span class="op">=</span> <span class="st">"top"</span>,</span>
+<span>        panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        plot.background  <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"white"</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">plot_front</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">df</span>, <span class="va">titulo</span>, <span class="va">col_pareto</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">pareto</span> <span class="op">&lt;-</span> <span class="va">df</span><span class="op">[</span><span class="va">df</span><span class="op">$</span><span class="va">pareto</span>, <span class="op">]</span></span>
+<span>  <span class="va">pareto</span> <span class="op">&lt;-</span> <span class="va">pareto</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">pareto</span><span class="op">$</span><span class="va">obj1</span><span class="op">)</span>, <span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">df</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">obj1</span>, y <span class="op">=</span> <span class="va">obj2</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">df</span><span class="op">[</span><span class="op">!</span><span class="va">df</span><span class="op">$</span><span class="va">pareto</span>, <span class="op">]</span>,</span>
+<span>               color <span class="op">=</span> <span class="st">"grey75"</span>, size <span class="op">=</span> <span class="fl">2.2</span>, alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_step</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">pareto</span>, direction <span class="op">=</span> <span class="st">"vh"</span>,</span>
+<span>              color <span class="op">=</span> <span class="va">col_pareto</span>, linewidth <span class="op">=</span> <span class="fl">0.7</span>, alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">pareto</span>, color <span class="op">=</span> <span class="va">col_pareto</span>, size <span class="op">=</span> <span class="fl">3.3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">pareto</span>, shape <span class="op">=</span> <span class="fl">21</span>, fill <span class="op">=</span> <span class="cn">NA</span>, color <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>               size <span class="op">=</span> <span class="fl">4</span>, stroke <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="va">titulo</span>,</span>
+<span>         subtitle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Non-dominated: "</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">pareto</span><span class="op">)</span>,</span>
+<span>                          <span class="st">" | Total: "</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">df</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>         x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Objective 1: Xie-Beni on "</span>, <span class="fu">bold</span><span class="op">(</span><span class="va">D</span><span class="op">)</span><span class="op">[</span><span class="va">expr</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>         y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Objective 2: Xie-Beni on "</span>, <span class="fu">bold</span><span class="op">(</span><span class="va">D</span><span class="op">)</span><span class="op">[</span><span class="va">GO</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="va">tema</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu">plot_front</span><span class="op">(</span><span class="va">df_base</span>, <span class="st">"NSGA-II only"</span>,          <span class="st">"#2E86AB"</span><span class="op">)</span></span>
+<span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu">plot_front</span><span class="op">(</span><span class="va">df_enh</span>,  <span class="st">"NSGA-II + PR + PLS"</span>,    <span class="st">"#C73E1D"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p1</span> <span class="op">+</span> <span class="va">p2</span> <span class="op">+</span> <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_annotation.html" class="external-link">plot_annotation</a></span><span class="op">(</span></span>
+<span>  title    <span class="op">=</span> <span class="st">"Pareto fronts on the geneexpr dataset"</span>,</span>
+<span>  subtitle <span class="op">=</span> <span class="st">"Effect of activating Path-Relinking and Pareto Local Search"</span>,</span>
+<span>  theme    <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.title    <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span>, size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span>,</span>
+<span>                   plot.subtitle <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>color <span class="op">=</span> <span class="st">"grey30"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="moc-gapbk-intro_files/figure-html/plot-fronts-1.png" class="r-plt" alt="" width="1056" style="display: block; margin: auto;"></p>
+<p>A second view overlays both fronts so they can be compared
+directly:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">df_all</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">df_base</span>, <span class="va">df_enh</span><span class="op">)</span></span>
+<span><span class="va">df_front</span> <span class="op">&lt;-</span> <span class="va">df_all</span><span class="op">[</span><span class="va">df_all</span><span class="op">$</span><span class="va">pareto</span>, <span class="op">]</span></span>
+<span><span class="va">df_front</span> <span class="op">&lt;-</span> <span class="va">df_front</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">df_front</span><span class="op">$</span><span class="va">modo</span>, <span class="va">df_front</span><span class="op">$</span><span class="va">obj1</span><span class="op">)</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">df_front</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">obj1</span>, y <span class="op">=</span> <span class="va">obj2</span>,</span>
+<span>                     color <span class="op">=</span> <span class="va">modo</span>, fill <span class="op">=</span> <span class="va">modo</span>, shape <span class="op">=</span> <span class="va">modo</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_step</a></span><span class="op">(</span>direction <span class="op">=</span> <span class="st">"vh"</span>, linewidth <span class="op">=</span> <span class="fl">0.8</span>, alpha <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">3.5</span>, alpha <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>shape <span class="op">=</span> <span class="fl">21</span>, fill <span class="op">=</span> <span class="cn">NA</span>, color <span class="op">=</span> <span class="st">"white"</span>, size <span class="op">=</span> <span class="fl">4.2</span>,</span>
+<span>             stroke <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NSGA-II only"</span>        <span class="op">=</span> <span class="st">"#2E86AB"</span>,</span>
+<span>                                 <span class="st">"NSGA-II + PR + PLS"</span> <span class="op">=</span> <span class="st">"#C73E1D"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NSGA-II only"</span>        <span class="op">=</span> <span class="st">"#2E86AB"</span>,</span>
+<span>                                 <span class="st">"NSGA-II + PR + PLS"</span> <span class="op">=</span> <span class="st">"#C73E1D"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_shape_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NSGA-II only"</span>        <span class="op">=</span> <span class="fl">16</span>,</span>
+<span>                                 <span class="st">"NSGA-II + PR + PLS"</span> <span class="op">=</span> <span class="fl">17</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title    <span class="op">=</span> <span class="st">"Overlay of Pareto fronts"</span>,</span>
+<span>       subtitle <span class="op">=</span> <span class="st">"A front closer to the origin and with more points is better"</span>,</span>
+<span>       x        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Objective 1: Xie-Beni on "</span>, <span class="fu">bold</span><span class="op">(</span><span class="va">D</span><span class="op">)</span><span class="op">[</span><span class="va">expr</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>       y        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Objective 2: Xie-Beni on "</span>, <span class="fu">bold</span><span class="op">(</span><span class="va">D</span><span class="op">)</span><span class="op">[</span><span class="va">GO</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>       color    <span class="op">=</span> <span class="st">"Strategy"</span>, fill <span class="op">=</span> <span class="st">"Strategy"</span>, shape <span class="op">=</span> <span class="st">"Strategy"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">tema</span></span></code></pre></div>
+<p><img src="moc-gapbk-intro_files/figure-html/plot-overlay-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level2">
-<h2 id="backward-compatibility">Backward compatibility<a class="anchor" aria-label="anchor" href="#backward-compatibility"></a>
+<h2 id="quantitative-comparison">7. Quantitative comparison<a class="anchor" aria-label="anchor" href="#quantitative-comparison"></a>
 </h2>
-<p>Versions before 0.2.0 exported the function as <code>moc.gabk</code>
-(with a single <code>p</code>). That name is preserved as a deprecated
-alias and emits a warning; all new code should call
-<code>moc.gapbk</code> directly.</p>
+<p>We can also tabulate the size and reach of each front:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">resumen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Strategy           <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"NSGA-II only"</span>, <span class="st">"NSGA-II + PR + PLS"</span><span class="op">)</span>,</span>
+<span>  Non_dominated      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">df_base</span><span class="op">$</span><span class="va">pareto</span><span class="op">)</span>,   <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">df_enh</span><span class="op">$</span><span class="va">pareto</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  Min_obj1           <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">df_base</span><span class="op">$</span><span class="va">obj1</span><span class="op">[</span><span class="va">df_base</span><span class="op">$</span><span class="va">pareto</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>                               <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">df_enh</span><span class="op">$</span><span class="va">obj1</span><span class="op">[</span><span class="va">df_enh</span><span class="op">$</span><span class="va">pareto</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,  <span class="fl">6</span><span class="op">)</span>,</span>
+<span>  Min_obj2           <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">df_base</span><span class="op">$</span><span class="va">obj2</span><span class="op">[</span><span class="va">df_base</span><span class="op">$</span><span class="va">pareto</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>                               <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">df_enh</span><span class="op">$</span><span class="va">obj2</span><span class="op">[</span><span class="va">df_enh</span><span class="op">$</span><span class="va">pareto</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,  <span class="fl">6</span><span class="op">)</span>,</span>
+<span>  Range_obj1         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">df_base</span><span class="op">$</span><span class="va">obj1</span><span class="op">[</span><span class="va">df_base</span><span class="op">$</span><span class="va">pareto</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                               <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">df_enh</span><span class="op">$</span><span class="va">obj1</span><span class="op">[</span><span class="va">df_enh</span><span class="op">$</span><span class="va">pareto</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span>,</span>
+<span>  Range_obj2         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">df_base</span><span class="op">$</span><span class="va">obj2</span><span class="op">[</span><span class="va">df_base</span><span class="op">$</span><span class="va">pareto</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                               <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">df_enh</span><span class="op">$</span><span class="va">obj2</span><span class="op">[</span><span class="va">df_enh</span><span class="op">$</span><span class="va">pareto</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">resumen</span></span>
+<span><span class="co">#&gt;             Strategy Non_dominated Min_obj1 Min_obj2 Range_obj1 Range_obj2</span></span>
+<span><span class="co">#&gt; 1       NSGA-II only             6 5.584935 4.480562   1.520765   0.331992</span></span>
+<span><span class="co">#&gt; 2 NSGA-II + PR + PLS            12 4.964403 3.927521   0.186094   0.732287</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+<h2 id="recovering-ground-truth">8. Recovering ground truth<a class="anchor" aria-label="anchor" href="#recovering-ground-truth"></a>
 </h2>
-<p>Parraga-Alava, J., Dorn, M., Inostroza-Ponta, M. (2018). A
+<p>Because the synthetic dataset has known biological process labels, we
+can measure how well each strategy recovers the true structure. We pick
+the best solution on the front by the sum of the two objectives, then
+compare its partition against <code>geneexpr$process</code> using the
+Adjusted Rand Index.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">best_solution</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">res</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">pop</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">$</span><span class="va">population</span></span>
+<span>  <span class="va">pareto</span> <span class="op">&lt;-</span> <span class="va">pop</span><span class="op">[</span><span class="va">pop</span><span class="op">$</span><span class="va">paretoranking</span> <span class="op">==</span> <span class="fl">1</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
+<span>  <span class="va">idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">pareto</span><span class="op">$</span><span class="va">obj1</span> <span class="op">+</span> <span class="va">pareto</span><span class="op">$</span><span class="va">obj2</span><span class="op">)</span></span>
+<span>  <span class="va">res</span><span class="op">$</span><span class="va">clustering</span><span class="op">[[</span><span class="va">idx</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">cl_base</span> <span class="op">&lt;-</span> <span class="fu">best_solution</span><span class="op">(</span><span class="va">res_baseline</span><span class="op">)</span></span>
+<span><span class="va">cl_enh</span>  <span class="op">&lt;-</span> <span class="fu">best_solution</span><span class="op">(</span><span class="va">res_enhanced</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Simple Adjusted Rand Index implementation to avoid extra dependencies</span></span>
+<span><span class="va">ari</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span></span>
+<span>  <span class="va">n</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">tab</span><span class="op">)</span></span>
+<span>  <span class="va">sum_comb</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Special.html" class="external-link">choose</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">a_sum</span> <span class="op">&lt;-</span> <span class="fu">sum_comb</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">tab</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">b_sum</span> <span class="op">&lt;-</span> <span class="fu">sum_comb</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">tab</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">index</span> <span class="op">&lt;-</span> <span class="fu">sum_comb</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="va">tab</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">expected</span> <span class="op">&lt;-</span> <span class="va">a_sum</span> <span class="op">*</span> <span class="va">b_sum</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Special.html" class="external-link">choose</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="va">max_index</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">a_sum</span> <span class="op">+</span> <span class="va">b_sum</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span>  <span class="op">(</span><span class="va">index</span> <span class="op">-</span> <span class="va">expected</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">max_index</span> <span class="op">-</span> <span class="va">expected</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"ARI baseline:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu">ari</span><span class="op">(</span><span class="va">geneexpr</span><span class="op">$</span><span class="va">process</span>, <span class="va">cl_base</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ARI baseline: 1</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"ARI enhanced:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu">ari</span><span class="op">(</span><span class="va">geneexpr</span><span class="op">$</span><span class="va">process</span>, <span class="va">cl_enh</span><span class="op">)</span>,  <span class="fl">3</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ARI enhanced: 1</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="performance-notes-for-version-0-3-0">9. Performance notes for version 0.3.0<a class="anchor" aria-label="anchor" href="#performance-notes-for-version-0-3-0"></a>
+</h2>
+<p>Version 0.3.0 rewrote both local search routines:</p>
+<ul>
+<li>
+<strong>Pareto Local Search</strong> now batches the entire
+neighborhood of the current incumbent, evaluates all candidates in a
+single vectorised pass and uses one
+<code>fastNonDominatedSorting()</code> call to decide which solutions
+survive.</li>
+<li>
+<strong>Path-Relinking</strong> evaluates the batch of intermediate
+solutions in a single vectorised pass via <code>.pr_pick_best()</code>
+instead of calling the full ranking-crowding pipeline at every step of
+the path.</li>
+</ul>
+<p>The acceptance rules now follow the batched textbook formulation. The
+calibration of <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> between versions 0.2.x and 0.3.0
+therefore yields different but statistically equivalent fronts. See
+<code>NEWS.md</code> for the full list of changes.</p>
+</div>
+<div class="section level2">
+<h2 id="references">10. References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<ul>
+<li><p>Parraga-Alava, J., Dorn, M., Inostroza-Ponta, M. (2018). A
 multi-objective gene clustering algorithm guided by apriori biological
 knowledge with intensification and diversification strategies.
-<em>BioData Mining</em> 11(1), 1-16. <a href="https://doi.org/10.1186/s13040-018-0178-4" class="external-link uri">https://doi.org/10.1186/s13040-018-0178-4</a></p>
+<em>BioData Mining</em>, 11(1), 1-16. <a href="https://doi.org/10.1186/s13040-018-0178-4" class="external-link">doi:10.1186/s13040-018-0178-4</a></p></li>
+<li><p>Deb, K., Pratap, A., Agarwal, S., Meyarivan, T. (2002). A fast
+and elitist multiobjective genetic algorithm: NSGA-II. <em>IEEE
+Transactions on Evolutionary Computation</em>, 6(2), 182-197.</p></li>
+<li><p>Glover, F. (1997). Tabu Search and Adaptive Memory Programming:
+Advances, Applications and Challenges. <em>Interfaces in Computer
+Science and Operations Research</em>, 1-75.</p></li>
+<li><p>Dubois-Lacoste, J., Lopez-Ibanez, M., Stutzle, T. (2015). Anytime
+Pareto local search. <em>European Journal of Operational Research</em>,
+243(2), 369-385.</p></li>
+</ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

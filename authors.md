@@ -17,13 +17,13 @@ Source:
 
 Parraga-Alava J, Dorn M, Inostroza-Ponta M (2026). *moc.gapbk:
 Multi-Objective Clustering Algorithm Guided by a-Priori Biological
-Knowledge*. R package version 0.2.1,
+Knowledge*. R package version 0.3.0,
 <https://github.com/jorgeklz/package-moc.gapbk>.
 
     @Manual{,
       title = {moc.gapbk: Multi-Objective Clustering Algorithm Guided by a-Priori Biological Knowledge},
       author = {Jorge Parraga-Alava and Marcio Dorn and Mario Inostroza-Ponta},
       year = {2026},
-      note = {R package version 0.2.1},
+      note = {R package version 0.3.0},
       url = {https://github.com/jorgeklz/package-moc.gapbk},
     }

@@ -124,9 +124,9 @@ K. Deb, A. Pratap, S. Agarwal, T. Meyarivan (2002). *A fast and elitist
 multiobjective genetic algorithm: NSGA-II*. IEEE Transactions on
 Evolutionary Computation, 6(2) 182-197.
 
-F. Glover (1997). *Tabu Search and Adaptive Memory Programming -
-Advances, Applications and Challenges*. Interfaces in Computer Science
-and Operations Research. 1-75.
+F. Glover (1997). *Tabu Search and Adaptive Memory Programming Advances,
+Applications and Challenges*. Interfaces in Computer Science and
+Operations Research. 1-75.
 
 J. Dubois-Lacoste, M. Lopez-Ibanez, T. Stutzle (2015). *Anytime Pareto
 local search*. European Journal of Operational Research, 243(2) 369-385.
@@ -142,10 +142,6 @@ set.seed(1)
 x <- matrix(stats::runif(50 * 20, min = -5, max = 10),
             nrow = 50, ncol = 20)
 
-# Two distance matrices from base R; in real applications dmatrix2
-# typically encodes a-priori biological knowledge (e.g. GO semantic
-# similarity). See vignette("moc-gapbk-intro") for examples using
-# amap::Dist() with correlation-based distances.
 dmatrix1 <- as.matrix(stats::dist(x, method = "euclidean"))
 dmatrix2 <- as.matrix(stats::dist(x, method = "manhattan"))
 
@@ -155,9 +151,9 @@ res <- moc.gapbk(dmatrix1, dmatrix2, num_k = 3,
 head(res$matrix.solutions)
 #>   1 2
 #> 1 2 2
-#> 2 2 3
-#> 3 1 1
+#> 2 2 1
+#> 3 1 3
 #> 4 2 2
-#> 5 3 3
-#> 6 2 1
+#> 5 3 1
+#> 6 2 2
 ```
