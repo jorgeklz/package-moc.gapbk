@@ -47,6 +47,10 @@
 <code>ggplot2</code>, <code>patchwork</code>, and <code>usethis</code> have been added to <code>Suggests</code> to support the new graphics and the data-raw build script.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="removed-0-3-0">Removed<a class="anchor" aria-label="anchor" href="#removed-0-3-0"></a></h3>
+<ul><li>The Codecov integration introduced in 0.2.0 has been removed: <code>codecov.yml</code>, the <code>test-coverage.yaml</code> GitHub Actions workflow, and the Codecov badge from the README. Tests still run on every push through the <code>R-CMD-check.yaml</code> workflow.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="major-performance-rewrite-of-the-local-search-routines-0-3-0">Major performance rewrite of the local search routines<a class="anchor" aria-label="anchor" href="#major-performance-rewrite-of-the-local-search-routines-0-3-0"></a></h3>
 <p>This release rewrites the Pareto Local Search (PLS) and Path-Relinking (PR) modules. The acceptance rules are now expressed as batched, vectorised operations rather than per-candidate sequential decisions.</p>
 <p><strong>Equivalence note.</strong> Numerical results are no longer bit-identical to 0.2.x under the same <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code>. The new acceptance rule is the textbook PLS rule (Dubois-Lacoste et al., 2015): the whole neighborhood of the current incumbent is evaluated jointly and a single non-dominated sort decides which solutions survive. Pareto-front quality is preserved on the internal benchmark.</p>
@@ -85,7 +89,7 @@
 <code>population.P</code> is now allocated directly as <code>matrix(0L, ...)</code> instead of the <code>t(sapply(..., function(u) array(rep(0, num_k))))</code> pattern.</li>
 </ul></div>
 <div class="section level4">
-<h4 id="removed-0-3-0">Removed<a class="anchor" aria-label="anchor" href="#removed-0-3-0"></a></h4>
+<h4 id="removed-0-3-0-1">Removed<a class="anchor" aria-label="anchor" href="#removed-0-3-0-1"></a></h4>
 <ul><li>The <code>apply(A, 1, function(x) all(x == B))</code> row-matching helper is superseded by the vectorised <code>row_equals()</code>, which uses <code><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums()</a></code> on a tiled comparison matrix.</li>
 </ul></div>
 </div>

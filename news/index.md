@@ -18,6 +18,13 @@
 - `ggplot2`, `patchwork`, and `usethis` have been added to `Suggests` to
   support the new graphics and the data-raw build script.
 
+### Removed
+
+- The Codecov integration introduced in 0.2.0 has been removed:
+  `codecov.yml`, the `test-coverage.yaml` GitHub Actions workflow, and
+  the Codecov badge from the README. Tests still run on every push
+  through the `R-CMD-check.yaml` workflow.
+
 ### Major performance rewrite of the local search routines
 
 This release rewrites the Pareto Local Search (PLS) and Path-Relinking
