@@ -53,6 +53,10 @@ reference:
   desc: User-facing function and its deprecated alias.
   contents:
   - moc.gapbk
+- title: Datasets
+  desc: Bundled example data.
+  contents:
+  - geneexpr
 - title: Package
   desc: Package-level documentation.
   contents:

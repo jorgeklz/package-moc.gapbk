@@ -88,10 +88,6 @@ set.seed(1)
 x <- matrix(stats::runif(50 * 20, min = -5, max = 10),
             nrow = 50, ncol = 20)
 
-# Two distance matrices from base R; in real applications dmatrix2
-# typically encodes a-priori biological knowledge (e.g. GO semantic
-# similarity). See vignette("moc-gapbk-intro") for examples using
-# amap::Dist() with correlation-based distances.
 dmatrix1 <- as.matrix(stats::dist(x, method = "euclidean"))
 dmatrix2 <- as.matrix(stats::dist(x, method = "manhattan"))
 
@@ -112,7 +108,7 @@ K. Deb, A. Pratap, S. Agarwal, T. Meyarivan (2002). \emph{A fast and
 elitist multiobjective genetic algorithm: NSGA-II}. IEEE Transactions
 on Evolutionary Computation, 6(2) 182-197.
 
-F. Glover (1997). \emph{Tabu Search and Adaptive Memory Programming -
+F. Glover (1997). \emph{Tabu Search and Adaptive Memory Programming
 Advances, Applications and Challenges}. Interfaces in Computer
 Science and Operations Research. 1-75.
 
