@@ -1,0 +1,41 @@
+citHeader("To cite moc.gapbk in publications use:")
+
+bibentry(
+  bibtype  = "Article",
+  title    = paste0("A multi-objective gene clustering algorithm guided by ",
+                    "apriori biological knowledge with intensification and ",
+                    "diversification strategies"),
+  author   = c(person("Jorge",  "Parraga-Alava"),
+               person("Marcio", "Dorn"),
+               person("Mario",  "Inostroza-Ponta")),
+  journal  = "BioData Mining",
+  year     = "2018",
+  volume   = "11",
+  number   = "1",
+  pages    = "1-16",
+  doi      = "10.1186/s13040-018-0178-4",
+  textVersion = paste0(
+    "Parraga-Alava, J., Dorn, M., Inostroza-Ponta, M. (2018). ",
+    "A multi-objective gene clustering algorithm guided by apriori biological ",
+    "knowledge with intensification and diversification strategies. ",
+    "BioData Mining, 11(1), 1-16. ",
+    "doi:10.1186/s13040-018-0178-4"
+  )
+)
+
+bibentry(
+  bibtype = "Manual",
+  title   = "moc.gapbk: Multi-Objective Clustering Algorithm Guided by a-Priori Biological Knowledge",
+  author  = c(person("Jorge",  "Parraga-Alava"),
+              person("Marcio", "Dorn"),
+              person("Mario",  "Inostroza-Ponta")),
+  year    = sub("-.*", "", meta$Date %||% format(Sys.Date(), "%Y")),
+  note    = sprintf("R package version %s", meta$Version),
+  url     = "https://CRAN.R-project.org/package=moc.gapbk",
+  textVersion = paste0(
+    "Parraga-Alava, J., Dorn, M., Inostroza-Ponta, M. (", format(Sys.Date(), "%Y"), "). ",
+    "moc.gapbk: Multi-Objective Clustering Algorithm Guided by a-Priori Biological Knowledge. ",
+    "R package version ", meta$Version, ". ",
+    "https://CRAN.R-project.org/package=moc.gapbk"
+  )
+)

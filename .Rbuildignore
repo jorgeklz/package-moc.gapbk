@@ -4,7 +4,6 @@
 ^cran-comments\.md$
 ^CRAN-SUBMISSION$
 ^LICENSE\.md$
-^codecov\.yml$
 ^\.github$
 ^_pkgdown\.yml$
 ^docs$
@@ -13,3 +12,9 @@
 ^doc$
 ^Meta$
 ^CODE_OF_CONDUCT\.md$
+^data-raw$
+^moc_gapbk_bench_.*\.(csv|rds)$
+^frente_pareto_.*\.(png|pdf|svg)$
+^\.gitignore$
+^benchmarks$
+^.*\.log$

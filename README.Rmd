@@ -9,7 +9,8 @@ knitr::opts_chunk$set(
   collapse  = TRUE,
   comment   = "#>",
   fig.path  = "man/figures/README-",
-  out.width = "100%"
+  out.width = "100%",
+  dpi       = 110
 )
 ```
 
@@ -19,7 +20,6 @@ knitr::opts_chunk$set(
 [![CRAN status](https://www.r-pkg.org/badges/version/moc.gapbk)](https://CRAN.R-project.org/package=moc.gapbk)
 [![R-CMD-check](https://github.com/jorgeklz/package-moc.gapbk/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/jorgeklz/package-moc.gapbk/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/jorgeklz/package-moc.gapbk/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/jorgeklz/package-moc.gapbk/actions/workflows/pkgdown.yaml)
-[![Codecov test coverage](https://codecov.io/gh/jorgeklz/package-moc.gapbk/graph/badge.svg)](https://app.codecov.io/gh/jorgeklz/package-moc.gapbk)
 [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 [![License: GPL v2](https://img.shields.io/badge/License-GPL_v2-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
 <!-- badges: end -->
@@ -31,8 +31,12 @@ Parraga-Alava and others (2018). The algorithm couples
 **NSGA-II** with **Path-Relinking (PR)** and
 **Pareto Local Search (PLS)** to produce a set of non-dominated
 clustering solutions over two distance matrices: one usually derived
-from the data, and a second one that encodes a-priori biological (or
+from the data and a second one that encodes a-priori biological (or
 domain) knowledge.
+
+Version **0.3.0** rewrites the PR and PLS routines with batched
+vectorised operations. See `NEWS.md` for a full description of the
+performance improvements.
 
 ## Installation
 
@@ -50,48 +54,92 @@ Or the development version from [GitHub](https://github.com/) with:
 pak::pak("jorgeklz/package-moc.gapbk")
 ```
 
-## Basic example
+## Quick start with the bundled dataset
 
-A minimal end-to-end run on synthetic data:
+The package includes a small synthetic gene expression dataset
+(`geneexpr`) with 100 genes, 20 conditions, and a Gene Ontology
+similarity matrix. The five biological processes are known, so the
+dataset is well suited to illustrate the algorithm and validate its
+output.
 
-```{r example}
+```{r quickstart}
 library(moc.gapbk)
 
-set.seed(2026)
-
-# Toy data: 50 objects (e.g. genes) described by 20 features.
-x <- matrix(stats::runif(50 * 20, min = -5, max = 10),
-            nrow = 50, ncol = 20)
-
-# Two distance matrices over the same set of objects.
-d1 <- as.matrix(stats::dist(x, method = "euclidean"))
-d2 <- as.matrix(stats::dist(x, method = "manhattan"))
-
-res <- moc.gapbk(dmatrix1   = d1,
-                 dmatrix2   = d2,
-                 num_k      = 3,
-                 generation = 5,
-                 pop_size   = 6)
+data(geneexpr)
+str(geneexpr, max.level = 1)
 ```
 
-The result is a list with three components: `population`,
-`matrix.solutions` and `clustering`.
+Build the two distance matrices required by `moc.gapbk`:
 
-```{r names}
+```{r distances}
+d_expr <- as.matrix(stats::dist(geneexpr$expression, method = "euclidean"))
+d_go   <- 1 - geneexpr$go_sim
+```
+
+Run the algorithm with intensification and diversification enabled:
+
+```{r run, results = "hide"}
+set.seed(2026)
+res <- moc.gapbk(
+  dmatrix1     = d_expr,
+  dmatrix2     = d_go,
+  num_k        = 5,
+  generation   = 20,
+  pop_size     = 10,
+  local_search = TRUE,
+  cores        = 2
+)
+```
+
+The result has three components:
+
+```{r result}
 names(res)
 ```
 
-The first solution on the Pareto front, as a named integer vector
-ready to feed into a validation index or a plot:
+The first solution on the Pareto front, as a named integer vector:
 
 ```{r first-solution}
 head(res$clustering[[1]])
 table(res$clustering[[1]])
 ```
 
-See `vignette("moc-gapbk-intro")` for a longer walkthrough, including
-how to enable intensification and diversification stages with
-`local_search = TRUE`.
+## Visualising the Pareto front
+
+When `ggplot2` is available the Pareto front can be drawn with a
+publication-quality 2D plot:
+
+```{r pareto-plot, fig.height = 5, fig.width = 8, eval = requireNamespace("ggplot2", quietly = TRUE)}
+library(ggplot2)
+
+df <- data.frame(
+  obj1   = res$population$obj1,
+  obj2   = res$population$obj2,
+  pareto = res$population$paretoranking == 1
+)
+front <- df[df$pareto, ]
+front <- front[order(front$obj1), ]
+
+ggplot(df, aes(x = obj1, y = obj2)) +
+  geom_point(data = df[!df$pareto, ],
+             color = "grey75", size = 2.4, alpha = 0.6) +
+  geom_step(data = front, direction = "vh",
+            color = "#C73E1D", linewidth = 0.8, alpha = 0.65) +
+  geom_point(data = front, color = "#C73E1D", size = 3.6, alpha = 0.95) +
+  geom_point(data = front, shape = 21, fill = NA, color = "white",
+             size = 4.3, stroke = 0.7) +
+  labs(
+    title    = "Pareto front on the geneexpr dataset",
+    subtitle = paste0(sum(df$pareto), " non-dominated solutions out of ",
+                     nrow(df), " evaluated"),
+    x = expression(paste("Objective 1: Xie-Beni on ", bold(D)[expr])),
+    y = expression(paste("Objective 2: Xie-Beni on ", bold(D)[GO]))
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(plot.title       = element_text(face = "bold"),
+        panel.grid.minor = element_blank(),
+        plot.background  = element_rect(fill = "white", color = NA))
+```
 
 ## Algorithm overview
 
@@ -105,6 +153,27 @@ Two versions of the **Xie-Beni** validity index are used as objective
 functions, one per distance matrix. Typically `dmatrix1` is derived
 from the data itself and `dmatrix2` encodes prior knowledge (for
 example, GO semantic similarity in gene-clustering applications).
+
+## Performance and validation
+
+Version 0.3.0 improves the wall-clock cost of the local search
+routines substantially. A representative benchmark on Apple Silicon
+(`generation = 10`, `pop_size = 10`, `k = 4`) gives:
+
+| n     | Without local search | With PR + PLS | Overhead |
+|------:|---------------------:|--------------:|---------:|
+|   50  |  0.025 s             |  3.78 s       |   ~151x  |
+|  100  |  0.026 s             |  3.83 s       |   ~147x  |
+|  500  |  0.036 s             |  4.84 s       |   ~134x  |
+| 1000  |  0.074 s             |  7.12 s       |    ~96x  |
+| 2000  |  0.141 s             | 13.61 s       |    ~96x  |
+
+The overhead ratio decreases as `n` grows because PR + PLS depends
+mostly on the size of the Pareto front, not on `n` directly.
+
+See `vignette("moc-gapbk-intro")` for a longer walkthrough including
+ground-truth recovery (Adjusted Rand Index against the true biological
+processes).
 
 ## Citation
 

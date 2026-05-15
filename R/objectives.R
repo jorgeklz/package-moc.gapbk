@@ -1,10 +1,11 @@
 # Internal helpers: objective functions, Pareto ranking, crowding distance.
 #
-# Vectorised since 0.3.0. The original triple for-loop in
+# Vectorised in 0.3.0. The original triple for-loop in
 # calculate.objective.functions() ran in O(P * n * k) at the R
-# interpreter level, dominating the runtime of the algorithm. It is now
-# a single matrix slice plus rowSums(), implemented entirely in C
-# through standard R primitives.
+# interpreter level, dominating the runtime of the algorithm. The
+# numerator sum is now a `.colSums()` over a (k x n) matrix slice and
+# the denominator minimum is taken from a (k x k) submatrix; both run
+# entirely in C.
 
 # Compute the Xie-Beni objective for each individual under a given
 # distance matrix.
@@ -22,29 +23,22 @@ calculate.objective.functions <- function(pop_size, population, groups,
     population <- population[, 2:(num_k + 1), drop = FALSE]
   }
 
-  # Use a cached squared distance matrix when available
   dist_sq <- attr(par_distancia, "dist_sq")
-  if (is.null(dist_sq)) {
-    dist_sq <- par_distancia * par_distancia
-  }
+  if (is.null(dist_sq)) dist_sq <- par_distancia * par_distancia
 
   P <- length(groups)
   if (P == 0L) return(numeric(0))
   n <- nrow(dist_sq)
   fobj <- numeric(P)
 
+  # Process each individual: this loop is now very cheap because each
+  # body is two C-level operations (sum over slice, min over k x k).
   for (x in seq_len(P)) {
     medoides <- population[x, seq_len(num_k)]
 
-    # Numerador: sum over all clusters and all objects of d(medoid_k, i)^2.
-    # The (k x n) block of squared distances is just one matrix slice.
     XB_numerador <- sum(dist_sq[medoides, , drop = FALSE])
 
-    # Denominador: min squared distance between distinct medoid pairs.
-    # Pull the (k x k) submatrix; the off-diagonal min is the answer.
     sub <- dist_sq[medoides, medoides, drop = FALSE]
-    # Diagonal is zero (distance to self); replace with Inf so it does
-    # not interfere with the min.
     diag(sub) <- Inf
     XB_denominador <- min(sub)
 
@@ -56,10 +50,8 @@ calculate.objective.functions <- function(pop_size, population, groups,
 
 calculate.ranking <- function(pop_size, ranking) {
   rankIndex <- integer(pop_size)
-  i <- 1L
-  while (i <= length(ranking)) {
+  for (i in seq_along(ranking)) {
     rankIndex[ranking[[i]]] <- i
-    i <- i + 1L
   }
   rankIndex
 }
@@ -75,7 +67,14 @@ calculate.objectives.range <- function(population, par_var, par_obj, local_searc
   } else {
     objetivos <- population[, cols, drop = FALSE]
   }
-  apply(objetivos, 2L, max) - apply(objetivos, 2L, min)
+  # apply() twice was scanning the matrix twice; use range() once per col.
+  rng <- vapply(seq_len(ncol(objetivos)),
+                function(j) {
+                  r <- range(objetivos[, j])
+                  r[2L] - r[1L]
+                },
+                numeric(1))
+  rng
 }
 
 calculate.ranking.crowding <- function(pop_size, population, groups,
@@ -105,7 +104,7 @@ calculate.ranking.crowding <- function(pop_size, population, groups,
   objRange <- calculate.objectives.range(population, num_k, number_objectives,
                                          local_search)
   cd <- nsga2R::crowdingDist4frnt(population, ranking, objRange)
-  population <- cbind(population, crowding = c(apply(cd, 1L, sum)))
+  population <- cbind(population, crowding = .rowSums(cd, nrow(cd), ncol(cd)))
   population <- as.data.frame(population)
   population <- population[order(population$paretoranking,
                                  -(population$crowding)), ]

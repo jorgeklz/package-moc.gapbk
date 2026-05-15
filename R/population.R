@@ -3,19 +3,43 @@
 
 generate.initial.population <- function(num_objects, num_k, pop_size) {
   population.P <- t(sapply(seq_len(pop_size),
-                           function(x) sample.int(num_objects, num_k, replace = FALSE)))
+                           function(x) sample.int(num_objects, num_k,
+                                                  replace = FALSE)))
   as.matrix(population.P)
 }
 
+# Replace duplicated medoids per individual with fresh draws from the
+# complement set. The 0.2.x version called duplicated() and which() up
+# to len(dup) times per individual; 0.3.0 keeps doing this loop because
+# `sample.int` over the pool requires a deterministic per-row context,
+# but uses the complement directly instead of resampling blindly.
 verify.feasibility <- function(population, par_destino, num_objects) {
-  # For each individual, replace duplicated medoids at random
+  if (is.null(dim(population))) {
+    population <- matrix(population, nrow = 1L)
+  }
   for (p in seq_len(nrow(population))) {
-    while (length(which(duplicated(population[p, ]))) > 0) {
-      id_rep <- which(duplicated(population[p, ]))
-      for (i in seq_along(id_rep)) {
-        population[p, id_rep[i]] <- sample.int(num_objects, 1, replace = FALSE)
+    row_p <- population[p, ]
+    dup <- which(duplicated(row_p))
+    safety <- 0L
+    while (length(dup) > 0L && safety < num_objects) {
+      pool <- setdiff(seq_len(num_objects), row_p)
+      n_need <- length(dup)
+      if (length(pool) == 0L) break
+      replacements <- if (length(pool) <= n_need) pool
+                      else sample(pool, n_need, replace = FALSE)
+      # If the pool was smaller than n_need, fill the rest with random
+      # picks (collisions handled in the next loop iteration).
+      if (length(replacements) < n_need) {
+        replacements <- c(replacements,
+                          sample.int(num_objects,
+                                     n_need - length(replacements),
+                                     replace = TRUE))
       }
+      row_p[dup] <- replacements
+      dup <- which(duplicated(row_p))
+      safety <- safety + 1L
     }
+    population[p, ] <- row_p
   }
   population
 }

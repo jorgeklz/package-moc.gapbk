@@ -56,7 +56,7 @@
 #' elitist multiobjective genetic algorithm: NSGA-II}. IEEE Transactions
 #' on Evolutionary Computation, 6(2) 182-197.
 #'
-#' F. Glover (1997). \emph{Tabu Search and Adaptive Memory Programming -
+#' F. Glover (1997). \emph{Tabu Search and Adaptive Memory Programming
 #' Advances, Applications and Challenges}. Interfaces in Computer
 #' Science and Operations Research. 1-75.
 #'
@@ -69,10 +69,6 @@
 #' x <- matrix(stats::runif(50 * 20, min = -5, max = 10),
 #'             nrow = 50, ncol = 20)
 #'
-#' # Two distance matrices from base R; in real applications dmatrix2
-#' # typically encodes a-priori biological knowledge (e.g. GO semantic
-#' # similarity). See vignette("moc-gapbk-intro") for examples using
-#' # amap::Dist() with correlation-based distances.
 #' dmatrix1 <- as.matrix(stats::dist(x, method = "euclidean"))
 #' dmatrix2 <- as.matrix(stats::dist(x, method = "manhattan"))
 #'
@@ -103,20 +99,16 @@ moc.gapbk <- function(dmatrix1, dmatrix2, num_k,
   }
 
   num_objects <- nrow(dmatrix1)
-  number.objectives <- 2
+  number.objectives <- 2L
 
-  # Performance: precompute squared distance matrices once. This is the
-  # only quantity that calculate.objective.functions() needs, and the
-  # original implementation was squaring elements element-by-element in
-  # an inner for-loop. Caching here turns O(generation * pop_size * n)
-  # squarings into a single O(n^2) prelude.
+  # Precompute the element-wise squared distance matrices ONCE. Both
+  # the NSGA-II loop, PR and PLS pull from this cache.
   attr(dmatrix1, "dist_sq") <- dmatrix1 * dmatrix1
   attr(dmatrix2, "dist_sq") <- dmatrix2 * dmatrix2
 
-  population.P <- generate.initial.population(nrow(dmatrix1), num_k, pop_size)
-  g <- 1
+  population.P <- generate.initial.population(num_objects, num_k, pop_size)
 
-  while (g <= generation) {
+  for (g in seq_len(generation)) {
     # Population P
     verify.singletons.P <- singletons.repair(population.P, dmatrix1, dmatrix2,
                                              num_objects)
@@ -128,8 +120,7 @@ moc.gapbk <- function(dmatrix1, dmatrix2, num_k,
                                                dmatrix1, dmatrix2, num_k)
 
     mating.pool <- nsga2R::tournamentSelection(population.P, pop_size, tour_size)
-    population.Q <- t(sapply(seq_len(pop_size),
-                             function(u) array(rep(0, num_k))))
+    population.Q <- matrix(0L, nrow = pop_size, ncol = num_k)
 
     crossover <- generate.crossover.k.points(pop_size, num_k, mating.pool,
                                              population.Q, rat_cross)
@@ -150,26 +141,21 @@ moc.gapbk <- function(dmatrix1, dmatrix2, num_k,
                                                number.objectives, FALSE,
                                                dmatrix1, dmatrix2, num_k)
 
-    # Population R
+    # Population R = P union Q
     population.R <- rbind(population.P, population.Q)
     rownames(population.R) <- seq_len(nrow(population.R))
-    population.R <- population.R[, -((num_k + 1):(num_k + number.objectives + 2))]
+    population.R <- population.R[, -((num_k + 1L):(num_k + number.objectives + 2L))]
 
     table.groups.R <- generate.groups(nrow(population.R), population.R,
                                       dmatrix1, dmatrix2)
-    population.R <- calculate.ranking.crowding(pop_size * 2, population.R,
+    population.R <- calculate.ranking.crowding(pop_size * 2L, population.R,
                                                table.groups.R,
                                                number.objectives, FALSE,
                                                dmatrix1, dmatrix2, num_k)
     population.R <- as.data.frame(population.R)
 
-    population.pareto <- subset(population.R, population.R$paretoranking == "1")
-    population.pareto <- population.pareto[
-      !duplicated(population.pareto[, seq_len(num_k)]),
-    ]
-    population.pareto <- population.R[
-      !duplicated(population.R[, seq_len(num_k)]),
-    ]
+    population.pareto <- population.R[!duplicated(population.R[, seq_len(num_k)]), ,
+                                      drop = FALSE]
     table.groups.Pareto <- generate.groups(
       nrow(population.pareto),
       as.matrix(population.pareto[, seq_len(num_k)]),
@@ -189,31 +175,44 @@ moc.gapbk <- function(dmatrix1, dmatrix2, num_k,
                                                    number.objectives)
     }
 
-    if (nrow(population.R) < pop_size) {
-      population.P <- as.matrix(population.R[, seq_len(num_k)])
+    # Build the next P. Use explicit matrix construction to avoid the
+    # vector-collapse problem when nrow(population.R) == 1 (R drops the
+    # dimension and as.matrix() turns it into a column matrix).
+    pop_R_mat <- as.matrix(population.R[, seq_len(num_k), drop = FALSE])
+    storage.mode(pop_R_mat) <- "integer"
+
+    if (nrow(pop_R_mat) >= pop_size) {
+      population.P <- pop_R_mat[seq_len(pop_size), , drop = FALSE]
     } else {
-      population.P <- as.matrix(population.R[seq_len(pop_size), seq_len(num_k)])
+      population.P <- pop_R_mat
     }
 
     if (nrow(population.P) < pop_size) {
-      population_random <- as.data.frame(
-        t(sapply(seq_len(pop_size),
-                 function(u) array(sample.int(num_objects, num_k, replace = FALSE))))
-      )
+      # Dedupe what we have so far before filling
+      if (nrow(population.P) > 1L) {
+        population.P <- population.P[!duplicated(population.P), , drop = FALSE]
+      }
+      n_missing <- pop_size - nrow(population.P)
+      population_random <- t(sapply(seq_len(n_missing),
+                                    function(u) sample.int(num_objects, num_k,
+                                                           replace = FALSE)))
+      # t(sapply) with n_missing == 1 returns a (num_k x 1) matrix; fix it.
+      if (n_missing == 1L) {
+        population_random <- matrix(population_random, nrow = 1L, ncol = num_k)
+      }
       reparar <- singletons.repair(as.matrix(population_random),
                                    dmatrix1, dmatrix2, num_objects)
-      population_random <- reparar$population
-      if (nrow(population.P) > 1) {
-        population.P <- population.P[!duplicated(population.P[, seq_len(num_k)]), ]
-        population.P <- as.data.frame(population.P)
-      }
-      population.P <- rbind(population.P[, seq_len(num_k)],
-                            population_random[(nrow(population.P) + 1):pop_size, ])
-      rownames(population.P) <- seq_len(nrow(population.P))
-      population.P <- as.matrix(population.P)
-    }
+      population_random <- as.matrix(reparar$population)
+      storage.mode(population_random) <- "integer"
 
-    g <- g + 1
+      # Force both blocks to have exactly num_k columns before rbind
+      population.P       <- matrix(as.integer(population.P),
+                                   nrow = nrow(population.P), ncol = num_k)
+      population_random  <- matrix(as.integer(population_random),
+                                   nrow = nrow(population_random), ncol = num_k)
+      population.P <- rbind(population.P, population_random)
+      rownames(population.P) <- seq_len(nrow(population.P))
+    }
   }
 
   generate.results(num_k, dmatrix1, dmatrix2, pop_size, generation,

@@ -1,8 +1,7 @@
 Package: moc.gapbk
 Type: Package
-Title: Multi-Objective Clustering Algorithm Guided by a-Priori
-    Biological Knowledge
-Version: 0.2.1
+Title: Multi-Objective Clustering Algorithm Guided by a-Priori Biological Knowledge
+Version: 0.3.0
 Authors@R: c(
     person("Jorge", "Parraga-Alava",
            email = "jorge.parraga@utm.edu.ec",
@@ -36,9 +35,13 @@ Suggests:
     amap,
     testthat (>= 3.0.0),
     knitr,
-    rmarkdown
+    rmarkdown,
+    ggplot2,
+    patchwork,
+    usethis
 URL: https://github.com/jorgeklz/package-moc.gapbk
 BugReports: https://github.com/jorgeklz/package-moc.gapbk/issues
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.0.0
+LazyData: true
